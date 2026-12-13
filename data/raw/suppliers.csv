@@ -1,0 +1,7 @@
+supplier_id,supplier_name,city,country,payment_terms,incoterms
+V1001,Spreetal Draht GmbH,Eisenhuettenstadt,DE,30 days net,FCA
+V1002,Oderwerk Wire s.r.o.,Ostrava,CZ,45 days net,DAP
+V1003,UCKERMARK NORMTEILE GMBH,Schwedt,DE,30 days 2% / 60 net,DAP
+V1004,Rhein-Fastener Trading BV,Venlo,NL,60 days net,DAP
+V1005,Lausitz Verpackung GmbH,Cottbus,DE,30 days net,FCA
+V1006,Fläming Werkzeugtechnik GmbH,Jüterbog,DE,30 days net,EXW
