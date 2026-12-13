@@ -215,9 +215,23 @@ mv.to_csv(OUT / "goods_movements_2026.csv", index=False)
 po = pd.DataFrame(pos).sort_values("po_number")
 po.to_csv(OUT / "purchase_orders_2026.csv", index=False)
 
-with pd.ExcelWriter(OUT.parent / "havelstahl_sap_mm_export_2026.xlsx") as xw:
+ID_COLS = {"material_id": str, "supplier_id": str, "plant": str, "storage_location": str,
+           "po_number": str, "material_doc": str}
+DATE_COLS = ["posting_date", "po_date", "requested_delivery_date", "gr_date"]
+with pd.ExcelWriter(OUT.parent / "havelstahl_sap_mm_export_2026.xlsx", engine="openpyxl") as xw:
     for f in ["material_master", "suppliers", "opening_stock_2026-01-01", "stock_on_hand_2026-12-31",
               "goods_movements_2026", "purchase_orders_2026"]:
-        pd.read_csv(OUT / f"{f}.csv", dtype=str, keep_default_na=False).to_excel(xw, sheet_name=f[:31], index=False)
+        df = pd.read_csv(OUT / f"{f}.csv", dtype=ID_COLS)
+        for c in DATE_COLS:
+            if c in df.columns:
+                df[c] = pd.to_datetime(df[c])
+        df.to_excel(xw, sheet_name=f[:31], index=False)          # numbers stay numbers, dates stay dates
+        ws = xw.sheets[f[:31]]
+        for col in ws.columns:                                      # readable column widths + date format
+            width = max(len(str(c.value)) if c.value is not None else 0 for c in col[:50]) + 2
+            ws.column_dimensions[col[0].column_letter].width = min(width, 45)
+            if col[0].value in DATE_COLS:
+                for c in col[1:]:
+                    c.number_format = "yyyy-mm-dd"
 
 print({f.name: sum(1 for _ in open(f)) - 1 for f in OUT.glob("*.csv")})
